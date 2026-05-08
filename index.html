@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Academia Pro</title>
+
+<style>
+*{
+box-sizing:border-box;
+}
+
+body{
+background:#0f172a;
+color:white;
+font-family:Arial, Helvetica, sans-serif;
+margin:0;
+padding:0;
+}
+
+header{
+background:linear-gradient(135deg,#f97316,#ef4444);
+padding:24px 15px;
+text-align:center;
+border-bottom-left-radius:25px;
+border-bottom-right-radius:25px;
+}
+
+header h1{
+margin:0;
+font-size:30px;
+}
+
+header p{
+margin-top:8px;
+font-size:14px;
+opacity:.9;
+}
+
+.stats{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:10px;
+padding:15px;
+}
+
+.stat{
+background:#1e293b;
+border-radius:16px;
+padding:12px;
+text-align:center;
+}
+
+.stat strong{
+display:block;
+font-size:22px;
+color:#fb923c;
+}
+
+.stat span{
+font-size:12px;
+color:#cbd5e1;
+}
+
+.tabs{
+display:flex;
+gap:8px;
+overflow-x:auto;
+padding:0 12px 15px;
+}
+
+.tabs button{
+min-width:90px;
+padding:12px;
+border:none;
+border-radius:999px;
+background:#1e293b;
+color:white;
+font-weight:bold;
+}
+
+.tabs button.active{
+background:#f97316;
+}
+
+.container{
+padding:0 15px 100px;
+}
+
+.day-title{
+font-size:22px;
+margin:8px 0 15px;
+}
+
+.card{
+background:#1e293b;
+border-radius:20px;
+padding:16px;
+margin-bottom:15px;
+box-shadow:0 8px 20px rgba(0,0,0,.25);
+border:1px solid rgba(255,255,255,.06);
+}
+
+.card-top{
+display:flex;
+justify-content:space-between;
+gap:10px;
+align-items:flex-start;
+}
+
+.card h2{
+font-size:21px;
+margin:0 0 8px;
+}
+
+.badge{
+background:#0f172a;
+color:#fdba74;
+padding:7px 10px;
+border-radius:20px;
+font-size:12px;
+white-space:nowrap;
+}
+
+.info{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:8px;
+margin-top:12px;
+}
+
+.info div{
+background:#0f172a;
+padding:10px;
+border-radius:14px;
+text-align:center;
+}
+
+.info small{
+display:block;
+color:#94a3b8;
+font-size:11px;
+margin-bottom:4px;
+}
+
+.info b{
+font-size:13px;
+}
+
+.desc{
+display:none;
+margin-top:12px;
+background:#0f172a;
+padding:13px;
+border-radius:14px;
+color:#cbd5e1;
+line-height:1.5;
+font-size:14px;
+}
+
+.desc.show{
+display:block;
+}
+
+.actions{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:10px;
+margin-top:12px;
+}
+
+button.action{
+padding:12px;
+border:none;
+border-radius:14px;
+background:#f97316;
+color:white;
+font-weight:bold;
+font-size:14px;
+}
+
+button.done{
+background:#16a34a;
+}
+
+.timer{
+position:fixed;
+left:12px;
+right:12px;
+bottom:12px;
+background:#020617;
+border:1px solid rgba(255,255,255,.15);
+border-radius:20px;
+padding:15px;
+display:none;
+justify-content:space-between;
+align-items:center;
+z-index:10;
+}
+
+.timer.show{
+display:flex;
+}
+
+.timer strong{
+font-size:25px;
+color:#fb923c;
+}
+
+.timer button{
+background:#ef4444;
+color:white;
+border:none;
+border-radius:12px;
+padding:10px 14px;
+font-weight:bold;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>Academia Pro</h1>
+<p>Treino completo da semana sem imagens, leve para abrir no SPCK.</p>
+</header>
+
+<section class="stats">
+<div class="stat">
+<strong>7</strong>
+<span>Dias</span>
+</div>
+<div class="stat">
+<strong id="total">0</strong>
+<span>Exercícios</span>
+</div>
+<div class="stat">
+<strong id="feito">0</strong>
+<span>Feitos</span>
+</div>
+</section>
+
+<div class="tabs" id="tabs"></div>
+
+<main class="container" id="content"></main>
+
+<div class="timer" id="timerBox">
+<div>
+<small id="timerName">Tempo</small><br>
+<strong id="timer">00:00</strong>
+</div>
+<button onclick="stopTimer()">Parar</button>
+</div>
+
+<script>
+const treinos = {
+
+"Segunda - Peito e Tríceps": [
+{nome:"Flexão de Braço", serie:"4 séries", tempo:"45s", descanso:"45s", nivel:"Iniciante", como:"Apoie as mãos no chão, mantenha o corpo reto, desça até quase encostar o peito e suba empurrando o chão."},
+{nome:"Supino Reto", serie:"4 séries", tempo:"12 reps", descanso:"60s", nivel:"Médio", como:"Deite no banco, segure a barra ou halteres na linha do peito, empurre para cima e desça controlando."},
+{nome:"Crucifixo", serie:"3 séries", tempo:"12 reps", descanso:"45s", nivel:"Médio", como:"Com os braços semi-flexionados, abra os halteres até sentir alongar o peito e volte fechando acima do corpo."},
+{nome:"Tríceps Banco", serie:"3 séries", tempo:"40s", descanso:"45s", nivel:"Iniciante", como:"Apoie as mãos em um banco, desça dobrando os cotovelos e suba usando a força do tríceps."},
+{nome:"Tríceps Testa", serie:"3 séries", tempo:"12 reps", descanso:"45s", nivel:"Médio", como:"Deitado ou sentado, leve o peso em direção à testa dobrando os cotovelos e estenda novamente."}
+],
+
+"Terça - Costas e Bíceps": [
+{nome:"Remada Curvada", serie:"4 séries", tempo:"12 reps", descanso:"60s", nivel:"Médio", como:"Incline o tronco com coluna reta, puxe o peso até o abdômen e volte devagar."},
+{nome:"Puxada Frente", serie:"4 séries", tempo:"12 reps", descanso:"60s", nivel:"Médio", como:"Puxe a barra em direção ao peito, contraindo as costas, e volte controlando."},
+{nome:"Remada Unilateral", serie:"3 séries", tempo:"12 cada lado", descanso:"45s", nivel:"Médio", como:"Apoie uma mão no banco, puxe o halter ao lado do corpo e desça lentamente."},
+{nome:"Rosca Direta", serie:"4 séries", tempo:"12 reps", descanso:"45s", nivel:"Iniciante", como:"Segure a barra com as palmas para cima, suba sem balançar o corpo e desça controlando."},
+{nome:"Rosca Martelo", serie:"3 séries", tempo:"12 reps", descanso:"45s", nivel:"Iniciante", como:"Segure os halteres com as palmas viradas para dentro e flexione os braços alternando ou juntos."}
+],
+
+"Quarta - Pernas": [
+{nome:"Agachamento Livre", serie:"4 séries", tempo:"15 reps", descanso:"60s", nivel:"Iniciante", como:"Afaste os pés, jogue o quadril para trás, desça com a coluna reta e suba empurrando o chão."},
+{nome:"Avanço Alternado", serie:"3 séries", tempo:"12 cada perna", descanso:"60s", nivel:"Médio", como:"Dê um passo à frente, dobre os joelhos, volte e alterne a perna."},
+{nome:"Leg Press", serie:"4 séries", tempo:"12 reps", descanso:"60s", nivel:"Médio", como:"Empurre a plataforma com os pés, sem travar totalmente os joelhos, e volte controlando."},
+{nome:"Cadeira Extensora", serie:"3 séries", tempo:"15 reps", descanso:"45s", nivel:"Iniciante", como:"Estenda as pernas contraindo a parte da frente da coxa e desça devagar."},
+{nome:"Panturrilha em Pé", serie:"4 séries", tempo:"20 reps", descanso:"30s", nivel:"Iniciante", como:"Suba na ponta dos pés, contraia a panturrilha e desça lentamente."}
+],
+
+"Quinta - Ombro e Abdômen": [
+{nome:"Desenvolvimento de Ombro", serie:"4 séries", tempo:"12 reps", descanso:"60s", nivel:"Médio", como:"Com halteres na altura dos ombros, empurre para cima e volte controlando."},
+{nome:"Elevação Lateral", serie:"3 séries", tempo:"15 reps", descanso:"45s", nivel:"Iniciante", como:"Eleve os braços ao lado do corpo até a altura dos ombros e desça devagar."},
+{nome:"Elevação Frontal", serie:"3 séries", tempo:"12 reps", descanso:"45s", nivel:"Iniciante", como:"Levante os halteres à frente do corpo até a altura dos ombros e retorne devagar."},
+{nome:"Prancha", serie:"4 séries", tempo:"40s", descanso:"30s", nivel:"Iniciante", como:"Apoie antebraços e pés no chão, mantendo o corpo reto e abdômen contraído."},
+{nome:"Abdominal Curto", serie:"4 séries", tempo:"30s", descanso:"30s", nivel:"Iniciante", como:"Deite, flexione os joelhos e suba o tronco curto contraindo o abdômen, sem puxar o pescoço."}
+],
+
+"Sexta - Corpo Todo": [
+{nome:"Burpee", serie:"4 séries", tempo:"35s", descanso:"45s", nivel:"Avançado", como:"Agache, apoie as mãos, jogue os pés para trás, volte e salte. Faça no seu ritmo."},
+{nome:"Polichinelo", serie:"4 séries", tempo:"45s", descanso:"30s", nivel:"Iniciante", como:"Salte abrindo braços e pernas ao mesmo tempo, depois volte fechando."},
+{nome:"Mountain Climber", serie:"4 séries", tempo:"40s", descanso:"30s", nivel:"Médio", como:"Em posição de prancha, leve os joelhos alternados em direção ao peito."},
+{nome:"Agachamento com Salto", serie:"3 séries", tempo:"30s", descanso:"45s", nivel:"Médio", como:"Faça um agachamento e suba saltando. Ao cair, flexione os joelhos para proteger as articulações."},
+{nome:"Prancha com Toque no Ombro", serie:"3 séries", tempo:"40s", descanso:"30s", nivel:"Médio", como:"Na prancha alta, toque uma mão no ombro contrário alternando, sem balançar o quadril."}
+],
+
+"Sábado - Cardio e Resistência": [
+{nome:"Corrida Estacionária", serie:"4 séries", tempo:"1 min", descanso:"30s", nivel:"Iniciante", como:"Corra parado elevando os joelhos em ritmo constante e respirando bem."},
+{nome:"Pular Corda", serie:"5 séries", tempo:"1 min", descanso:"30s", nivel:"Médio", como:"Salte baixo, mantendo os cotovelos próximos ao corpo e girando a corda com os punhos."},
+{nome:"Agachamento Livre", serie:"3 séries", tempo:"20 reps", descanso:"45s", nivel:"Iniciante", como:"Desça com controle e suba contraindo pernas e glúteos."},
+{nome:"Abdominal Bicicleta", serie:"3 séries", tempo:"40s", descanso:"30s", nivel:"Médio", como:"Deitado, alterne cotovelo direito no joelho esquerdo e cotovelo esquerdo no joelho direito."},
+{nome:"Alongamento Geral", serie:"1 série", tempo:"5 min", descanso:"0s", nivel:"Leve", como:"Alongue pernas, braços, costas e pescoço com movimentos leves, sem forçar."}
+],
+
+"Domingo - Recuperação": [
+{nome:"Caminhada Leve", serie:"1 série", tempo:"20 min", descanso:"0s", nivel:"Leve", como:"Caminhe em ritmo confortável para ativar a circulação e recuperar o corpo."},
+{nome:"Alongamento de Pernas", serie:"3 séries", tempo:"30s", descanso:"15s", nivel:"Leve", como:"Alongue posterior, quadríceps, panturrilha e glúteos mantendo a respiração calma."},
+{nome:"Alongamento de Costas", serie:"3 séries", tempo:"30s", descanso:"15s", nivel:"Leve", como:"Incline o tronco para frente ou faça posição de criança, relaxando as costas."},
+{nome:"Mobilidade de Quadril", serie:"3 séries", tempo:"40s", descanso:"20s", nivel:"Leve", como:"Faça movimentos circulares e aberturas controladas para soltar o quadril."},
+{nome:"Respiração e Relaxamento", serie:"1 série", tempo:"5 min", descanso:"0s", nivel:"Leve", como:"Respire fundo pelo nariz, solte devagar pela boca e relaxe o corpo inteiro."}
+]
+};
+
+let diaAtual = Object.keys(treinos)[0];
+let feitos = JSON.parse(localStorage.getItem("exerciciosFeitos")) || [];
+let intervalo;
+
+const tabs = document.getElementById("tabs");
+const content = document.getElementById("content");
+const feito = document.getElementById("feito");
+const total = document.getElementById("total");
+
+function iniciar(){
+let totalExercicios = Object.values(treinos).flat().length;
+total.innerHTML = totalExercicios;
+criarTabs();
+mostrarTreino();
+atualizarFeitos();
+}
+
+function criarTabs(){
+tabs.innerHTML = "";
+Object.keys(treinos).forEach(dia => {
+let btn = document.createElement("button");
+btn.innerHTML = dia.split(" - ")[0];
+if(dia === diaAtual){ btn.classList.add("active"); }
+btn.onclick = function(){
+diaAtual = dia;
+criarTabs();
+mostrarTreino();
+};
+tabs.appendChild(btn);
+});
+}
+
+function mostrarTreino(){
+content.innerHTML = `<h2 class="day-title">${diaAtual}</h2>`;
+
+treinos[diaAtual].forEach((ex, index) => {
+let id = diaAtual + ex.nome;
+let marcado = feitos.includes(id);
+
+content.innerHTML += `
+<div class="card">
+<div class="card-top">
+<h2>${ex.nome}</h2>
+<span class="badge">${ex.nivel}</span>
+</div>
+
+<div class="info">
+<div><small>Séries</small><b>${ex.serie}</b></div>
+<div><small>Tempo</small><b>${ex.tempo}</b></div>
+<div><small>Descanso</small><b>${ex.descanso}</b></div>
+</div>
+
+<div class="actions">
+<button class="action" onclick="abrirComoFazer(${index})">Como fazer</button>
+<button class="action done" onclick="marcarFeito('${id}')">${marcado ? "Feito ✓" : "Marcar feito"}</button>
+</div>
+
+<div class="actions">
+<button class="action" onclick="iniciarTimer('${ex.nome}','${ex.tempo}')">Iniciar</button>
+<button class="action" onclick="iniciarTimer('Descanso','${ex.descanso}')">Descanso</button>
+</div>
+
+<div class="desc" id="desc${index}">
+<b>Como fazer:</b><br>${ex.como}
+</div>
+</div>
+`;
+});
+}
+
+function abrirComoFazer(index){
+let desc = document.getElementById("desc" + index);
+desc.classList.toggle("show");
+}
+
+function marcarFeito(id){
+if(feitos.includes(id)){
+feitos = feitos.filter(item => item !== id);
+}else{
+feitos.push(id);
+}
+localStorage.setItem("exerciciosFeitos", JSON.stringify(feitos));
+atualizarFeitos();
+mostrarTreino();
+}
+
+function atualizarFeitos(){
+feito.innerHTML = feitos.length;
+}
+
+function converterTempo(texto){
+let numero = parseInt(texto);
+if(texto.includes("min")) return numero * 60;
+if(texto.includes("s")) return numero;
+return 45;
+}
+
+function iniciarTimer(nome, texto){
+clearInterval(intervalo);
+let segundos = converterTempo(texto);
+document.getElementById("timerBox").classList.add("show");
+document.getElementById("timerName").innerHTML = nome;
+atualizarTimer(segundos);
+
+intervalo = setInterval(function(){
+segundos--;
+atualizarTimer(segundos);
+if(segundos <= 0){
+clearInterval(intervalo);
+document.getElementById("timer").innerHTML = "Finalizado";
+}
+},1000);
+}
+
+function atualizarTimer(segundos){
+let min = Math.floor(segundos / 60);
+let sec = segundos % 60;
+if(sec < 10){ sec = "0" + sec; }
+document.getElementById("timer").innerHTML = min + ":" + sec;
+}
+
+function stopTimer(){
+clearInterval(intervalo);
+document.getElementById("timerBox").classList.remove("show");
+}
+
+iniciar();
+</script>
+
+</body>
+</html>
